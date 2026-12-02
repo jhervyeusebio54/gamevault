@@ -37,13 +37,14 @@ export const RAWG_GENRES = {
   Educational: "educational",
 };
 
-const mapGenre = (genres = [], tags = []) => {
+const mapGenres = (genres = [], tags = []) => {
+  const out = [];
   for (const g of genres) {
-    if (g.slug === "role-playing-games-rpg") return "RPG";
-    if (RAWG_GENRES[g.name]) return g.name;
+    const label = g.slug === "role-playing-games-rpg" ? "RPG" : g.name;
+    if (RAWG_GENRES[label] && !out.includes(label)) out.push(label);
   }
-  if (tags.some((t) => t.slug === "horror")) return "Horror";
-  return "Other";
+  if (tags.some((t) => t.slug === "horror") && !out.includes("Horror")) out.push("Horror");
+  return out.length ? out : ["Other"];
 };
 
 const mapPlatform = (name) => {
@@ -56,27 +57,31 @@ const mapPlatform = (name) => {
 // Smaller cover image from RAWG's image resizer
 const smallCover = (url) => (url ? url.replace("/media/games/", "/media/crop/600/400/games/") : "");
 
-const toGame = (r) => ({
-  rawgId: r.id,
-  title: r.name,
-  release_year: r.released ? Number(r.released.slice(0, 4)) : "",
-  cover_url: smallCover(r.background_image),
-  genre: mapGenre(r.genres, r.tags),
-  genreNames: (r.genres || []).map((g) => g.name),
-  platforms: [...new Set((r.platforms || []).map((p) => mapPlatform(p.platform.name)).filter(Boolean))],
-  rating: r.rating,
-  metacritic: r.metacritic,
-  esrb: r.esrb_rating?.slug || null,
-});
+const toGame = (r) => {
+  const genres = mapGenres(r.genres, r.tags);
+  return {
+    rawgId: r.id,
+    title: r.name,
+    release_year: r.released ? Number(r.released.slice(0, 4)) : "",
+    cover_url: smallCover(r.background_image),
+    genres,
+    genre: genres.join(", "),
+    platforms: [...new Set((r.platforms || []).map((p) => mapPlatform(p.platform.name)).filter(Boolean))],
+    rating: r.rating,
+    metacritic: r.metacritic,
+    esrb: r.esrb_rating?.slug || null,
+  };
+};
 
-export async function fetchGames({ search = "", page = 1, ordering = "-added", genre = "", platform = "" }) {
+export async function fetchGames({ search = "", page = 1, ordering = "-added", genre = [], platform = "" }) {
   const p = new URLSearchParams({ key: KEY, page, page_size: 24, ordering });
   if (search) p.set("search", search);
-  if (genre) {
-    const v = RAWG_GENRES[genre];
-    if (v.startsWith("tag:")) p.set("tags", v.slice(4));
-    else p.set("genres", v);
-  }
+ if (genres.length) {
+  const slugs = genres.map((g) => RAWG_GENRES[g]).filter((v) => !v.startsWith("tag:"));
+  const tags = genres.map((g) => RAWG_GENRES[g]).filter((v) => v.startsWith("tag:")).map((v) => v.slice(4));
+  if (slugs.length) p.set("genres", slugs.join(","));
+  if (tags.length) p.set("tags", tags.join(","));
+}
   if (platform) p.set("platforms", RAWG_PLATFORMS[platform]);
   const res = await fetch(`${BASE}/games?${p}`);
   if (!res.ok) throw new Error("RAWG request failed");
@@ -84,7 +89,6 @@ export async function fetchGames({ search = "", page = 1, ordering = "-added", g
   return { results: data.results.map(toGame), hasMore: Boolean(data.next) };
 }
 
-// The list endpoint has no developer, so fetch it when a game is picked
 export async function fetchDeveloper(id) {
   try {
     const res = await fetch(`${BASE}/games/${id}?key=${KEY}`);

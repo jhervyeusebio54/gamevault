@@ -13,7 +13,7 @@ const clean = (b) => ({
   title: (b.title || "").trim(),
   developer: b.developer || null,
   platform: b.platform,
-  genre: b.genre,
+ genre: (Array.isArray(b.genre) ? b.genre.join(", ") : b.genre || "").slice(0, 255),
   release_year: b.release_year ? Number(b.release_year) : null,
   cover_url: b.cover_url || null,
   status: STATUSES.includes(b.status) ? b.status : "Want to Play",
@@ -34,8 +34,17 @@ router.get("/stats", async (req, res) => {
         COALESCE(SUM(hours_played),0) hours,
         ROUND(AVG(rating),1) avg_rating
        FROM games WHERE user_id=?`, [req.user.id]);
-    const [byGenre] = await db.query(
-      "SELECT genre name, COUNT(*) count FROM games WHERE user_id=? GROUP BY genre ORDER BY count DESC", [req.user.id]);
+    const [genreRows] = await db.query("SELECT genre FROM games WHERE user_id=?", [req.user.id]);
+    const counts = {};
+    genreRows.forEach((r) =>
+    r.genre.split(",").forEach((x) => {
+    const k = x.trim();
+    if (k) counts[k] = (counts[k] || 0) + 1;
+  })
+    );
+    const byGenre = Object.entries(counts)
+  .map(([name, count]) => ({ name, count }))
+  .sort((a, b) => b.count - a.count);
     const [byPlatform] = await db.query(
       "SELECT platform name, COUNT(*) count FROM games WHERE user_id=? GROUP BY platform ORDER BY count DESC", [req.user.id]);
     res.json({ ...t, byGenre, byPlatform });
