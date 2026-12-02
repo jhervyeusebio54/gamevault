@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import {
   Gamepad2, Heart, Play, Trophy, XCircle, List, LayoutList, LayoutGrid,
@@ -32,6 +33,8 @@ const VIEWS = [
 const defaults = { status: "", platform: "", genre: "", year: "", q: "", sort: "recent" };
 
 export default function HomePage() {
+  const navigate = useNavigate();
+const [choice, setChoice] = useState(false);
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -130,7 +133,7 @@ export default function HomePage() {
           <h1 className="text-2xl font-bold">{title}</h1>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setModal("new")}
+              onClick={() => setChoice(true)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-accent to-accent-2"
             >
               <Plus size={16} /> Add game
@@ -188,9 +191,9 @@ export default function HomePage() {
             {games.length === 0 ? (
               <>
                 <p className="mb-3">Your vault is empty.</p>
-                <button onClick={() => setModal("new")} className="px-4 py-2 rounded-lg text-sm text-white bg-gradient-to-r from-accent to-accent-2">
-                  Add your first game
-                </button>
+                <button onClick={() => setChoice(true)} className="px-4 py-2 rounded-lg text-sm text-white bg-gradient-to-r from-accent to-accent-2">
+           Add your first game
+        </button>
               </>
             ) : (
               "No games match these filters. Try resetting them."
@@ -204,7 +207,27 @@ export default function HomePage() {
           </div>
         )}
       </main>
-
+                {choice && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-4" onClick={() => setChoice(false)}>
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl bg-panel border border-line p-6 space-y-3">
+            <h2 className="text-xl font-semibold">Add a game</h2>
+            <button
+              onClick={() => navigate("/games")}
+              className="w-full text-left p-4 rounded-xl bg-card hover:bg-chip border border-line"
+            >
+              <div className="font-medium">Choose from the game list</div>
+              <div className="text-sm text-muted">Search 500,000+ games and add one with its cover and details filled in.</div>
+            </button>
+            <button
+              onClick={() => { setChoice(false); setModal("new"); }}
+              className="w-full text-left p-4 rounded-xl bg-card hover:bg-chip border border-line"
+            >
+              <div className="font-medium">Add manually</div>
+              <div className="text-sm text-muted">Type in the details yourself.</div>
+            </button>
+          </div>
+        </div>
+      )}
       {modal && (
         <GameModal game={modal === "new" ? null : modal} onClose={() => setModal(null)} onSave={save} />
       )}

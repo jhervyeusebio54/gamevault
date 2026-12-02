@@ -24,6 +24,7 @@ export default function Navbar() {
         <nav className="flex gap-1">
           <NavLink to="/" end className={link}>Library</NavLink>
           <NavLink to="/dashboard" className={link}>Dashboard</NavLink>
+          <NavLink to="/games" className={link}>Games</NavLink>
         </nav>
         <div className="ml-auto flex items-center gap-3 text-sm text-muted">
           <span>{user?.username}</span>
