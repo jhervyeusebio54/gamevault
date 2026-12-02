@@ -214,15 +214,16 @@ const visible = items.filter(
              <h3 className="font-medium truncate" title={g.title}>{g.title}</h3>
             {g.esrb && (
             <span className={`text-[11px] ${["mature", "adults-only"].includes(g.esrb) ? "text-red-400" : "text-muted"}`}>
-  {ESRB[g.esrb] || "Not rated"}
-</span>
+             {ESRB[g.esrb] || "Not rated"}
+            </span>
                 )}
             <p className="text-xs text-muted truncate">
                   {g.release_year || "TBA"} · {g.genreNames.slice(0, 2).join(", ") || "Unknown genre"}
                 </p>
                 <p className="text-xs text-muted flex items-center gap-1">
                   <Star size={12} className="fill-yellow-400 text-yellow-400" />
-                  {g.rating ? g.rating.toFixed(1) : "—"}/5
+                  {g.rating ? g.rating.toFixed(2) : "—"}/5
+                  {g.ratings_count ? `(${g.ratings_count})` : null}
                   {g.metacritic ? <span className="ml-2">Metacritic {g.metacritic}</span> : null}
                 </p>
                 <button

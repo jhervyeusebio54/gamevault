@@ -71,12 +71,13 @@ export default function GameModal({ game, onClose, onSave }) {
         <Field label="Cover image URL" className="col-span-2">
           <input type="url" placeholder="https://…" value={f.cover_url || ""} onChange={set("cover_url")} />
         </Field>
-        <Field label={`Rating ${f.rating ? `(${f.rating}/5)` : "(not rated)"}`} className="col-span-2">
-        <input
-           type="range" min="0" max="5" value={f.rating || 0}
-            onChange={(e) => setF({ ...f, rating: e.target.value === "0" ? "" : e.target.value })}
-            className="accent-accent !p-0 !border-0 !bg-transparent"
-          />
+        <Field label="Rating (0.1 to 5, decimals allowed)" className="col-span-2">
+            <input
+         type="number" min="0" max="5" step="0.01"
+          placeholder="Not rated"
+       value={f.rating}
+           onChange={set("rating")}
+         />
         </Field>
         <Field label="Review" className="col-span-2">
           <textarea rows={3} value={f.review || ""} onChange={set("review")} placeholder="What did you think?" />

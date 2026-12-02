@@ -5,6 +5,10 @@ const auth = require("../middleware/auth");
 router.use(auth);
 
 const STATUSES = ["Want to Play", "Currently Playing", "Completed", "Dropped"];
+const toRating = (v) => {
+  const r = parseFloat(v);
+  return r > 0 ? Math.min(5, Math.round(r * 100) / 100) : null;
+};
 const clean = (b) => ({
   title: (b.title || "").trim(),
   developer: b.developer || null,
@@ -14,7 +18,7 @@ const clean = (b) => ({
   cover_url: b.cover_url || null,
   status: STATUSES.includes(b.status) ? b.status : "Want to Play",
   hours_played: Number(b.hours_played) || 0,
-  rating: b.rating ? Math.min(5, Math.max(1, Number(b.rating))) : null,
+ rating: toRating(b.rating),
   review: b.review || null,
 });
 

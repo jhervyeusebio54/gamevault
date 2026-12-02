@@ -68,7 +68,7 @@ export default function GameCard({ game, view, onEdit, onDelete }) {
           <div className="flex gap-1.5 flex-wrap">
             <Stat hi value={`${Number(game.hours_played)} hrs`} label="Played" />
             <Stat
-              value={game.rating ? <span className="inline-flex items-center gap-0.5">{game.rating}<Star size={11} className="fill-yellow-400 text-yellow-400" /></span> : "—"}
+              value={game.rating ? <span className="inline-flex items-center gap-0.5">{Number(game.rating)}<Star size={11} className="fill-yellow-400 text-yellow-400" /></span> : "—"}
               label="Rating"
             />
             <Stat value={game.genre.length > 9 ? game.genre.slice(0, 8) + "…" : game.genre} label="Genre" />
