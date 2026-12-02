@@ -72,9 +72,9 @@ router.post("/", async (req, res) => {
     if (!g.title || !g.platform || !g.genre)
       return res.status(400).json({ message: "Title, platform and genre are required." });
     const [r] = await db.query(
-      `INSERT INTO games (user_id,title,developer,platform,genre,release_year,cover_url,status,hours_played,rating,review)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-      [req.user.id, g.title, g.developer, g.platform, g.genre, g.release_year, g.cover_url, g.status, g.hours_played, g.rating, g.review]);
+  `INSERT INTO games (user_id,title,developer,platform,genre,release_year,cover_url,status,hours_played,rating,review,rawg_id)
+   VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+  [req.user.id, g.title, g.developer, g.platform, g.genre, g.release_year, g.cover_url, g.status, g.hours_played, g.rating, g.review, g.rawg_id]);
     const [[row]] = await db.query("SELECT * FROM games WHERE id=?", [r.insertId]);
     res.status(201).json(row);
   } catch (e) {
@@ -89,9 +89,9 @@ router.put("/:id", async (req, res) => {
     if (!g.title || !g.platform || !g.genre)
       return res.status(400).json({ message: "Title, platform and genre are required." });
     const [r] = await db.query(
-      `UPDATE games SET title=?,developer=?,platform=?,genre=?,release_year=?,cover_url=?,status=?,hours_played=?,rating=?,review=?
-       WHERE id=? AND user_id=?`,
-      [g.title, g.developer, g.platform, g.genre, g.release_year, g.cover_url, g.status, g.hours_played, g.rating, g.review, req.params.id, req.user.id]);
+  `UPDATE games SET title=?,developer=?,platform=?,genre=?,release_year=?,cover_url=?,status=?,hours_played=?,rating=?,review=?,rawg_id=COALESCE(?, rawg_id)
+   WHERE id=? AND user_id=?`,
+  [g.title, g.developer, g.platform, g.genre, g.release_year, g.cover_url, g.status, g.hours_played, g.rating, g.review, g.rawg_id, req.params.id, req.user.id]);
     if (!r.affectedRows) return res.status(404).json({ message: "Game not found." });
     const [[row]] = await db.query("SELECT * FROM games WHERE id=?", [req.params.id]);
     res.json(row);
