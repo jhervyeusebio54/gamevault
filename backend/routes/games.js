@@ -11,6 +11,7 @@ const toRating = (v) => {
 };
 const clean = (b) => ({
   title: (b.title || "").trim(),
+  rawg_id: Number(b.rawgId || b.rawg_id) || null,
   developer: b.developer || null,
   platform: b.platform,
  genre: (Array.isArray(b.genre) ? b.genre.join(", ") : b.genre || "").slice(0, 255),
