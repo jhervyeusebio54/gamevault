@@ -97,3 +97,23 @@ export async function fetchDeveloper(id) {
     return "";
   }
 }
+export async function fetchGameDetails(id) {
+  const res = await fetch(`${BASE}/games/${id}?key=${KEY}`);
+  if (!res.ok) throw new Error(`RAWG responded with status ${res.status}`);
+  return res.json();
+}
+
+export async function fetchScreenshots(id) {
+  const res = await fetch(`${BASE}/games/${id}/screenshots?key=${KEY}`);
+  const data = await res.json();
+  return (data.results || []).map((s) => s.image);
+}
+
+// For games added by hand: find the RAWG entry with exactly the same title
+export async function findByTitle(title) {
+  const p = new URLSearchParams({ key: KEY, search: title, page_size: 5 });
+  const res = await fetch(`${BASE}/games?${p}`);
+  const data = await res.json();
+  const match = (data.results || []).find((r) => r.name.toLowerCase() === title.toLowerCase());
+  return match ? match.id : null;
+}
