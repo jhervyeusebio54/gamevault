@@ -113,7 +113,7 @@ export default function HomePage() {
                   active ? "bg-gradient-to-r from-accent to-accent-2 text-white" : "text-ink hover:bg-chip"
                 }`}
               >
-{/* <Icon size={20} style={{ color: active ? "#fff" : color }} /> */}
+ <Icon size={20} style={{ color: active ? "#fff" : color }} /> 
                 <span className="flex-1 text-left">{label}</span>
                 <span className="text-xs text-muted" style={active ? { color: "#e5e1ff" } : undefined}>
                   {counts[key] || 0}

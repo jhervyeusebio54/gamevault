@@ -55,15 +55,15 @@ export default function GameCard({ game, view, onEdit, onDelete }) {
   return (
     <article className="relative flex gap-4 p-3 rounded-xl bg-panel">
       <Cover game={game} className="w-[108px] h-[143px] rounded-md shrink-0" />
-    {/* {dot} */}
+    {dot}
       <div className="flex flex-col min-w-0 flex-1">
         <h3 className="font-medium truncate pr-4" title={game.title}>{game.title}</h3>
         <p className="text-xs text-muted truncate">{game.developer || game.genre}</p>
-        <p className="text-xs text-muted">{game.release_year || "—"} · {game.platform}</p>{/*
+        <p className="text-xs text-muted">{game.release_year || "—"} · {game.platform}</p>
         {game.status === "Completed" && (
           <Trophy size={20} className="mt-2 text-sky-300" />
         )}
-      */}
+      
         <div className="mt-auto flex items-end justify-between gap-2">
           <div className="flex gap-1.5 flex-wrap">
             <Stat hi value={`${Number(game.hours_played)} hrs`} label="Played" />

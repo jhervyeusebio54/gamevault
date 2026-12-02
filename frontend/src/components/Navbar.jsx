@@ -12,12 +12,12 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-30 bg-page/90 backdrop-blur border-b border-line">
       <div className="max-w-[1600px] mx-auto px-4 h-14 flex items-center gap-6">
-        <div className="flex items-center gap-2 font-bold text-lg">{/*
+        <div className="flex items-center gap-2 font-bold text-lg">
             <span className="grid place-items-center w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-accent-2">
             <Gamepad2 size={18} />
           </span>
-          */
-          }
+          
+        
         
           GameVault
         </div>
