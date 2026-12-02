@@ -3,6 +3,7 @@ import { Search, Plus, Check, Star } from "lucide-react";
 import { gamesApi } from "../services/api";
 import { fetchGames, fetchDeveloper, hasKey, RAWG_PLATFORMS, RAWG_GENRES } from "../services/rawg";
 import GameModal from "../components/GameModal";
+import { Search, Plus, Check, Star, Eye, EyeOff } from "lucide-react";
 
 const ORDERS = [
   { v: "-added", l: "Most popular" },
@@ -13,6 +14,7 @@ const ORDERS = [
 
 export default function GamesPage() {
   const [q, setQ] = useState("");
+  const [hideMature, setHideMature] = useState(false);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ ordering: "-added", genre: "", platform: "" });
   const [items, setItems] = useState([]);
@@ -82,7 +84,9 @@ export default function GamesPage() {
     setToast(`"${data.title}" added to your library`);
     setTimeout(() => setToast(""), 3000);
   };
-
+const visible = hideMature
+  ? items.filter((g) => !["mature", "adults-only"].includes(g.esrb))
+  : items;
   if (!hasKey) {
     return (
       <div className="max-w-xl mx-auto p-6">
@@ -123,12 +127,21 @@ export default function GamesPage() {
         <select value={filters.ordering} onChange={setF("ordering")}>
           {ORDERS.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
         </select>
+          <label className="flex items-center gap-2 text-sm text-muted cursor-pointer">
+  <input
+    type="checkbox"
+    checked={hideMature}
+    onChange={(e) => setHideMature(e.target.checked)}
+    className="accent-accent"
+  />
+  Hide NSFW games
+</label>
       </div>
 
       {error && <p className="text-red-400 mb-4">{error}</p>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {items.map((g) => {
+        {visible.map((g) => {
           const inLibrary = owned.has(g.title.toLowerCase());
           return (
             <article key={g.rawgId} className="rounded-xl bg-panel overflow-hidden flex flex-col">
@@ -140,8 +153,11 @@ export default function GamesPage() {
                 </div>
               )}
               <div className="p-3 flex flex-col gap-1 flex-1">
-                <h3 className="font-medium truncate" title={g.title}>{g.title}</h3>
-                <p className="text-xs text-muted truncate">
+             <h3 className="font-medium truncate" title={g.title}>{g.title}</h3>
+            {g.esrb && (
+            <span className="text-[11px] text-muted capitalize">{g.esrb.replace("-", " ")}</span>
+                )}
+            <p className="text-xs text-muted truncate">
                   {g.release_year || "TBA"} · {g.genreNames.slice(0, 2).join(", ") || "Unknown genre"}
                 </p>
                 <p className="text-xs text-muted flex items-center gap-1">
@@ -165,7 +181,7 @@ export default function GamesPage() {
       </div>
 
       {loading && <p className="text-muted mt-4">Loading games…</p>}
-      {!loading && !error && items.length === 0 && (
+      {!loading && !error && visible.length === 0 && (
         <p className="text-muted mt-4">No games found. Try a different search or reset the filters.</p>
       )}
       {hasMore && !loading && (

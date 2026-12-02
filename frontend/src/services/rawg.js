@@ -58,6 +58,7 @@ const toGame = (r) => ({
   platforms: [...new Set((r.platforms || []).map((p) => mapPlatform(p.platform.name)).filter(Boolean))],
   rating: r.rating,
   metacritic: r.metacritic,
+  esrb: r.esrb_rating?.slug || null,
 });
 
 export async function fetchGames({ search = "", page = 1, ordering = "-added", genre = "", platform = "" }) {
