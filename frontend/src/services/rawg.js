@@ -2,7 +2,6 @@ const BASE = "https://api.rawg.io/api";
 const KEY = import.meta.env.VITE_RAWG_KEY;
 export const hasKey = Boolean(KEY);
 
-// Our platform labels -> RAWG platform ids
 export const RAWG_PLATFORMS = {
   PC: "4",
   "PlayStation 5": "187",
@@ -13,7 +12,7 @@ export const RAWG_PLATFORMS = {
   Mobile: "3,21",
 };
 
-// Our genre labels -> RAWG genre slugs ("tag:" means a RAWG tag, not a genre)
+// "tag:" means a RAWG tag, not a genre
 export const RAWG_GENRES = {
   Action: "action",
   Adventure: "adventure",
@@ -39,11 +38,11 @@ export const RAWG_GENRES = {
 
 const mapGenres = (genres = [], tags = []) => {
   const out = [];
-  for (const g of genres) {
+  for (const g of genres || []) {
     const label = g.slug === "role-playing-games-rpg" ? "RPG" : g.name;
     if (RAWG_GENRES[label] && !out.includes(label)) out.push(label);
   }
-  if (tags.some((t) => t.slug === "horror") && !out.includes("Horror")) out.push("Horror");
+  if ((tags || []).some((t) => t.slug === "horror") && !out.includes("Horror")) out.push("Horror");
   return out.length ? out : ["Other"];
 };
 
@@ -54,7 +53,6 @@ const mapPlatform = (name) => {
   return null;
 };
 
-// Smaller cover image from RAWG's image resizer
 const smallCover = (url) => (url ? url.replace("/media/games/", "/media/crop/600/400/games/") : "");
 
 const toGame = (r) => {
@@ -73,18 +71,19 @@ const toGame = (r) => {
   };
 };
 
-export async function fetchGames({ search = "", page = 1, ordering = "-added", genre = [], platform = "" }) {
+export async function fetchGames({ search = "", page = 1, ordering = "-added", genres = [], platform = "" }) {
   const p = new URLSearchParams({ key: KEY, page, page_size: 24, ordering });
   if (search) p.set("search", search);
- if (genres.length) {
-  const slugs = genres.map((g) => RAWG_GENRES[g]).filter((v) => !v.startsWith("tag:"));
-  const tags = genres.map((g) => RAWG_GENRES[g]).filter((v) => v.startsWith("tag:")).map((v) => v.slice(4));
-  if (slugs.length) p.set("genres", slugs.join(","));
-  if (tags.length) p.set("tags", tags.join(","));
-}
+  if (genres.length) {
+    const values = genres.map((g) => RAWG_GENRES[g]).filter(Boolean);
+    const slugs = values.filter((v) => !v.startsWith("tag:"));
+    const tags = values.filter((v) => v.startsWith("tag:")).map((v) => v.slice(4));
+    if (slugs.length) p.set("genres", slugs.join(","));
+    if (tags.length) p.set("tags", tags.join(","));
+  }
   if (platform) p.set("platforms", RAWG_PLATFORMS[platform]);
   const res = await fetch(`${BASE}/games?${p}`);
-  if (!res.ok) throw new Error("RAWG request failed");
+  if (!res.ok) throw new Error(`RAWG responded with status ${res.status}`);
   const data = await res.json();
   return { results: data.results.map(toGame), hasMore: Boolean(data.next) };
 }

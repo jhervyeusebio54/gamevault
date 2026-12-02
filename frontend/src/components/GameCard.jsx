@@ -60,6 +60,7 @@ export default function GameCard({ game, view, onEdit, onDelete }) {
         <h3 className="font-medium truncate pr-4" title={game.title}>{game.title}</h3>
         <p className="text-xs text-muted truncate">{game.developer || game.genre}</p>
         <p className="text-xs text-muted">{game.release_year || "—"} · {game.platform}</p>
+        <p className="text-xs text-muted line-clamp-2" title={game.genre}>{game.genre}</p>
         {game.status === "Completed" && (
           <Trophy size={20} className="mt-2 text-sky-300" />
         )}
@@ -71,7 +72,10 @@ export default function GameCard({ game, view, onEdit, onDelete }) {
               value={game.rating ? <span className="inline-flex items-center gap-0.5">{Number(game.rating)}<Star size={11} className="fill-yellow-400 text-yellow-400" /></span> : "—"}
               label="Rating"
             />
-            <Stat value={game.genre.length > 9 ? game.genre.slice(0, 8) + "…" : game.genre} label="Genre" />
+          <Stat
+          value={game.genre.split(",").length}
+          label={game.genre.split(",").length === 1 ? "Genre" : "Genres"}
+        />
           </div>
           <div className="flex gap-1 text-muted">
             <button onClick={() => onEdit(game)} title="Edit" className="p-1.5 rounded-md hover:bg-chip hover:text-ink"><Pencil size={15} /></button>

@@ -19,23 +19,36 @@ function Field({ label, children, className = "" }) {
   );
 }
 
-export default function GameModal({ game, onClose, onSave }) {
-  const [f, setF] = useState(game ? { ...empty, ...game, rating: game.rating ?? "", release_year: game.release_year ?? "" } : empty);
+export default function GameModal({ game, isNew, onClose, onSave }) {
+ const [f, setF] = useState(
+  game
+    ? { ...empty, ...game, rating: game.rating ?? "", release_year: game.release_year ?? "" }
+    : empty
+);
+const [genres, setGenres] = useState(
+  game?.genre ? game.genre.split(",").map((g) => g.trim()).filter(Boolean) : ["Action"]
+);
+const toggleGenre = (g) =>
+  setGenres(genres.includes(g) ? genres.filter((x) => x !== g) : [...genres, g]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
-  const submit = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    setError("");
-    try {
-      await onSave(f);
-    } catch (err) {
-      setError(err.response?.data?.message || "Could not save the game.");
-      setSaving(false);
-    }
-  };
+const submit = async (e) => {
+  e.preventDefault();
+  if (genres.length === 0) {
+    setError("Pick at least one genre.");
+    return;
+  }
+  setSaving(true);
+  setError("");
+  try {
+    await onSave({ ...f, genre: genres.join(", ") });
+  } catch (err) {
+    setError(err.response?.data?.message || "Could not save the game.");
+    setSaving(false);
+  }
+};
 
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-4" onClick={onClose}>
@@ -45,7 +58,7 @@ export default function GameModal({ game, onClose, onSave }) {
         className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-panel border border-line p-6 grid grid-cols-2 gap-4"
       >
         <div className="col-span-2 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">{game ? "Edit game" : "Add a game"}</h2>
+          <h2 className="text-xl font-semibold">{game && !isNew ? "Edit game" : "Add a game"}</h2>
           <button type="button" onClick={onClose} className="p-1 text-muted hover:text-ink"><X size={20} /></button>
         </div>
 
@@ -56,16 +69,30 @@ export default function GameModal({ game, onClose, onSave }) {
         <Field label="Release year">
           <input type="number" min="1970" max="2100" value={f.release_year} onChange={set("release_year")} />
         </Field>
+                <fieldset className="col-span-2">
+          <legend className="text-sm text-muted mb-1">Genres (pick all that apply)</legend>
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-card border border-line p-2 max-h-48 overflow-y-auto">
+            {GENRES.map((g) => (
+              <label key={g} className="flex items-center gap-2 px-2 py-1 rounded-md text-sm hover:bg-chip cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={genres.includes(g)}
+                  onChange={() => toggleGenre(g)}
+                  className="accent-accent"
+                />
+                {g}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <Field label="Platform">
           <select value={f.platform} onChange={set("platform")}>{PLATFORMS.map((p) => <option key={p}>{p}</option>)}</select>
         </Field>
-        <Field label="Genre">
-          <select value={f.genre} onChange={set("genre")}>{GENRES.map((g) => <option key={g}>{g}</option>)}</select>
-        </Field>
+        
         <Field label="Status">
           <select value={f.status} onChange={set("status")}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
         </Field>
-        <Field label="Hours played">
+        <Field label="Hours played" className="col-span-2">
           <input type="number" min="0" step="0.5" value={f.hours_played} onChange={set("hours_played")} />
         </Field>
         <Field label="Cover image URL" className="col-span-2">

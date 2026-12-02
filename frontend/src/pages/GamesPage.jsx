@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { gamesApi } from "../services/api";
 import { fetchGames, fetchDeveloper, hasKey, RAWG_PLATFORMS, RAWG_GENRES } from "../services/rawg";
 import GameModal from "../components/GameModal";
+import GenreFilter from "../components/GenreFilter";
 import { Search, Plus, Check, Star, Eye, EyeOff } from "lucide-react";
 
 const ORDERS = [
@@ -22,7 +23,7 @@ export default function GamesPage() {
   const [q, setQ] = useState("");
   const [hideMature, setHideMature] = useState(false);
   const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState({ ordering: "-added", genre: "", platform: "" });
+  const [filters, setFilters] = useState({ ordering: "-added", genres: [], platform: "" });
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -68,9 +69,10 @@ const unhideGame = (id) => saveHidden(hidden.filter((h) => h.id !== id));
       setItems((prev) => (replace ? results : [...prev, ...results]));
       setHasMore(hasMore);
       setPage(pageNum);
-    } catch {
-      if (id === reqId.current) setError("Could not load games. Check your RAWG key and internet connection.");
-    } finally {
+    } catch (e) {
+        console.error(e);
+        if (id === reqId.current) setError("Could not load games. Check your RAWG key and internet connection.");
+        }finally {
       if (id === reqId.current) setLoading(false);
     }
   };
@@ -140,10 +142,11 @@ const visible = items.filter(
           <option value="">All Platforms</option>
           {Object.keys(RAWG_PLATFORMS).map((p) => <option key={p}>{p}</option>)}
         </select>
-        <select value={filters.genre} onChange={setF("genre")}>
-          <option value="">All Genres</option>
-          {Object.keys(RAWG_GENRES).map((g) => <option key={g}>{g}</option>)}
-        </select>
+       <GenreFilter
+        options={Object.keys(RAWG_GENRES)}
+        value={filters.genres}
+        onChange={(v) => setFilters({ ...filters, genres: v })}
+            />
         <select value={filters.ordering} onChange={setF("ordering")}>
           {ORDERS.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
         </select>
@@ -212,14 +215,12 @@ const visible = items.filter(
               )}
               <div className="p-3 flex flex-col gap-1 flex-1">
              <h3 className="font-medium truncate" title={g.title}>{g.title}</h3>
-            {g.esrb && (
             <span className={`text-[11px] ${["mature", "adults-only"].includes(g.esrb) ? "text-red-400" : "text-muted"}`}>
-             {ESRB[g.esrb] || "Not rated"}
+            {ESRB[g.esrb] || "Not rated"}
             </span>
-                )}
-            <p className="text-xs text-muted truncate">
-                  {g.release_year || "TBA"} · {g.genreNames.slice(0, 2).join(", ") || "Unknown genre"}
-                </p>
+            <p className="text-xs text-muted line-clamp-2">
+            {g.release_year || "TBA"} · {g.genres.join(", ")}
+            </p>
                 <p className="text-xs text-muted flex items-center gap-1">
                   <Star size={12} className="fill-yellow-400 text-yellow-400" />
                   {g.rating ? g.rating.toFixed(2) : "—"}/5

@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
+import GenreFilter from "../components/GenreFilter";
 import {
   Gamepad2, Heart, Play, Trophy, XCircle, List, LayoutList, LayoutGrid,
   Search, Plus,
@@ -30,7 +31,7 @@ const VIEWS = [
   { v: "grid", icon: LayoutGrid, cols: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7" },
 ];
 
-const defaults = { status: "", platform: "", genre: "", year: "", q: "", sort: "recent" };
+const defaults = { status: "", platform: "", genres: [], year: "", q: "", sort: "recent" };
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -67,12 +68,12 @@ const [choice, setChoice] = useState(false);
   );
 
   const shown = useMemo(() => {
-    const { status, platform, genre, year, q, sort } = filters;
+   const { status, platform, genres, year, q, sort } = filters;
     const out = games.filter(
       (g) =>
         (!status || g.status === status) &&
         (!platform || g.platform === platform) &&
-        (!genre || g.genre === genre) &&
+        (!genres.length || genres.some((x) => g.genre.split(",").map((s) => s.trim()).includes(x))) &&
         (!year || String(g.release_year) === year) &&
         (!q || g.title.toLowerCase().includes(q.toLowerCase()))
     );
@@ -159,10 +160,11 @@ const [choice, setChoice] = useState(false);
             <option value="">All Platforms</option>
             {PLATFORMS.map((p) => <option key={p}>{p}</option>)}
           </select>
-          <select value={filters.genre} onChange={setF("genre")}>
-            <option value="">All Genres</option>
-            {GENRES.map((g) => <option key={g}>{g}</option>)}
-          </select>
+        <GenreFilter
+          options={GENRES}
+          value={filters.genres}
+          onChange={(v) => setFilters({ ...filters, genres: v })}
+        />
           <select value={filters.year} onChange={setF("year")}>
             <option value="">All Years</option>
             {years.map((y) => <option key={y}>{y}</option>)}
