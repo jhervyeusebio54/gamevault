@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { gamesApi } from "../services/api";
 import { fetchGames, fetchDeveloper, hasKey, RAWG_PLATFORMS, RAWG_GENRES } from "../services/rawg";
 import GameModal from "../components/GameModal";
+import GameDetailModal from "../components/GameDetailModal";
 import GenreFilter from "../components/GenreFilter";
 import { Search, Plus, Check, Star, Eye, EyeOff } from "lucide-react";
 
@@ -33,6 +34,7 @@ export default function GamesPage() {
   const [adding, setAdding] = useState(null);
   const [modal, setModal] = useState(null);
   const [toast, setToast] = useState("");
+  const [detail, setDetail] = useState(null);
   const reqId = useRef(0);
   const [hidden, setHidden] = useState(() => {
   try { return JSON.parse(localStorage.getItem("gv_hidden_games")) || []; } catch { return []; }
@@ -198,9 +200,13 @@ const visible = items.filter(
         {visible.map((g) => {
           const inLibrary = owned.has(g.title.toLowerCase());
           return (
-           <article key={g.rawgId} className="relative rounded-xl bg-panel overflow-hidden flex flex-col">
+           <article
+            key={g.rawgId}
+            onClick={() => setDetail(g)}
+            className="relative rounded-xl bg-panel overflow-hidden flex flex-col cursor-pointer"
+>
             <button
-            onClick={() => hideGame(g)}
+           onClick={(e) => { e.stopPropagation(); hideGame(g); }}
             title="Hide this game"
              className="absolute top-2 right-2 z-10 p-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white"
                         >
@@ -229,7 +235,7 @@ const visible = items.filter(
                 </p>
                 <button
                   disabled={inLibrary || adding === g.rawgId}
-                  onClick={() => startAdd(g)}
+                 onClick={(e) => { e.stopPropagation(); startAdd(g); }}
                   className={`mt-auto pt-0 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium ${
                     inLibrary ? "bg-chip text-muted" : "bg-linear-to-r from-accent to-accent-2"
                   } disabled:opacity-70`}
@@ -263,7 +269,24 @@ const visible = items.filter(
           {toast}
         </div>
       )}
-
+        {detail && (
+  <GameDetailModal
+    game={detail}
+    onClose={() => setDetail(null)}
+    footer={
+      owned.has(detail.title.toLowerCase()) ? (
+        <span className="text-sm text-muted">Already in your library</span>
+      ) : (
+        <button
+          onClick={() => { const g = detail; setDetail(null); startAdd(g); }}
+          className="px-4 py-2 rounded-lg text-sm font-medium bg-linear-to-r from-accent to-accent-2"
+        >
+          Add to library
+        </button>
+      )
+    }
+  />
+)}
       {modal && <GameModal game={modal} isNew onClose={() => setModal(null)} onSave={save} />}
     </div>
   );

@@ -206,7 +206,7 @@ const [choice, setChoice] = useState(false);
         ) : (
           <div className={`grid gap-4 ${activeView.cols}`}>
             {shown.map((g) => (
-              <GameCard key={g.id} game={g} view={view} onEdit={setModal} onDelete={remove} />
+              <GameCard key={g.id} game={g} view={view} onOpen={setDetail} onEdit={setModal} onDelete={remove} />
             ))}
           </div>
         )}
@@ -232,6 +232,29 @@ const [choice, setChoice] = useState(false);
           </div>
         </div>
       )}
+      
+      {detail && (
+  <GameDetailModal
+    game={detail}
+    onClose={() => setDetail(null)}
+    footer={
+      <>
+        <button
+          onClick={() => { const g = detail; setDetail(null); remove(g); }}
+          className="px-4 py-2 rounded-lg text-sm bg-chip hover:bg-line text-red-400"
+        >
+          Delete
+        </button>
+        <button
+          onClick={() => { const g = detail; setDetail(null); setModal(g); }}
+          className="px-4 py-2 rounded-lg text-sm font-medium bg-linear-to-r from-accent to-accent-2"
+        >
+          Edit
+        </button>
+      </>
+    }
+  />
+)}
       {modal && (
         <GameModal game={modal === "new" ? null : modal} onClose={() => setModal(null)} onSave={save} />
       )}
