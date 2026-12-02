@@ -206,7 +206,7 @@ const [choice, setChoice] = useState(false);
         ) : (
           <div className={`grid gap-4 ${activeView.cols}`}>
             {shown.map((g) => (
-              <GameCard key={g.id} game={g} view={view} onOpen={setDetail} onEdit={setModal} onDelete={remove} />
+             <GameCard key={g.id} game={g} view={view} onOpen={setDetail} onEdit={setModal} onDelete={remove} />
             ))}
           </div>
         )}

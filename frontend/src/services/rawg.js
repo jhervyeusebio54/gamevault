@@ -117,3 +117,16 @@ export async function findByTitle(title) {
   const match = (data.results || []).find((r) => r.name.toLowerCase() === title.toLowerCase());
   return match ? match.id : null;
 }
+const list = async (id, path) => {
+  const res = await fetch(`${BASE}/games/${id}/${path}?key=${KEY}&page_size=20`);
+  if (!res.ok) throw new Error(`RAWG responded with status ${res.status}`);
+  const data = await res.json();
+  return data.results || [];
+};
+
+export const fetchMovies = (id) => list(id, "movies");
+export const fetchAchievements = (id) => list(id, "achievements");
+export const fetchSeries = (id) => list(id, "game-series");
+export const fetchAdditions = (id) => list(id, "additions");
+export const fetchTeam = (id) => list(id, "development-team");
+export const fetchReddit = (id) => list(id, "reddit");
