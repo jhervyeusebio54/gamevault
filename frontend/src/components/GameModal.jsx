@@ -98,7 +98,7 @@ const submit = async (e) => {
         <Field label="Cover image URL" className="col-span-2">
           <input type="url" placeholder="https://…" value={f.cover_url || ""} onChange={set("cover_url")} />
         </Field>
-        <Field label="Rating (0.1 to 5, decimals allowed)" className="col-span-2">
+        <Field label="Rating (0.01 to 5)" className="col-span-2">
             <input
          type="number" min="0" max="5" step="0.01"
           placeholder="Not rated"
