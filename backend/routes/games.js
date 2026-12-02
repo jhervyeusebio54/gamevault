@@ -14,7 +14,7 @@ const clean = (b) => ({
   cover_url: b.cover_url || null,
   status: STATUSES.includes(b.status) ? b.status : "Want to Play",
   hours_played: Number(b.hours_played) || 0,
-  rating: b.rating ? Math.min(10, Math.max(1, Number(b.rating))) : null,
+  rating: b.rating ? Math.min(5, Math.max(1, Number(b.rating))) : null,
   review: b.review || null,
 });
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { X } from "lucide-react";
 
 export const PLATFORMS = ["PC", "PlayStation 5", "PlayStation 4", "Xbox Series X|S", "Xbox One", "Nintendo Switch", "Mobile", "Other"];
-export const GENRES = ["Action", "Adventure", "RPG", "Platformer", "Shooter", "Puzzle", "Racing", "Sports", "Strategy", "Simulation", "Horror", "Fighting", "Other"];
+export const GENRES = ["Action", "Adventure", "RPG", "Platformer", "Shooter", "Puzzle", "Racing", "Sports", "Strategy", "Simulation", "Horror", "Fighting", "Indie", "Arcade", "Casual", "Family", "Massively Multiplayer", "Card", "Board Games", "Educational", "Other"];
 export const STATUSES = ["Want to Play", "Currently Playing", "Completed", "Dropped"];
 
 const empty = {
@@ -71,9 +71,9 @@ export default function GameModal({ game, onClose, onSave }) {
         <Field label="Cover image URL" className="col-span-2">
           <input type="url" placeholder="https://…" value={f.cover_url || ""} onChange={set("cover_url")} />
         </Field>
-        <Field label={`Rating ${f.rating ? `(${f.rating}/10)` : "(not rated)"}`} className="col-span-2">
-          <input
-            type="range" min="0" max="10" value={f.rating || 0}
+        <Field label={`Rating ${f.rating ? `(${f.rating}/5)` : "(not rated)"}`} className="col-span-2">
+        <input
+           type="range" min="0" max="5" value={f.rating || 0}
             onChange={(e) => setF({ ...f, rating: e.target.value === "0" ? "" : e.target.value })}
             className="accent-accent !p-0 !border-0 !bg-transparent"
           />

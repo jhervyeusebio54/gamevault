@@ -75,7 +75,7 @@ export default function DashboardPage() {
           <h2 className="font-semibold">Progress</h2>
           {s.avg_rating && (
             <span className="flex items-center gap-1 text-sm text-muted">
-              <Star size={14} className="fill-yellow-400 text-yellow-400" /> Average rating {s.avg_rating}/10
+              <Star size={14} className="fill-yellow-400 text-yellow-400" /> Average rating {s.avg_rating}/5
             </span>
           )}
         </div>

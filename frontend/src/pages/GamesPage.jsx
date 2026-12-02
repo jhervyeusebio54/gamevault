@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Search, Plus, Check, Star } from "lucide-react";
 import { gamesApi } from "../services/api";
 import { fetchGames, fetchDeveloper, hasKey, RAWG_PLATFORMS, RAWG_GENRES } from "../services/rawg";
 import GameModal from "../components/GameModal";
@@ -11,7 +10,14 @@ const ORDERS = [
   { v: "-released", l: "Newest" },
   { v: "name", l: "Title A–Z" },
 ];
-
+const ESRB = {
+  everyone: "Everyone",
+  "everyone-10-plus": "Everyone 10+",
+  teen: "Teen",
+  mature: "Mature 17+",
+  "adults-only": "Adults Only 18+",
+  "rating-pending": "Rating pending",
+};
 export default function GamesPage() {
   const [q, setQ] = useState("");
   const [hideMature, setHideMature] = useState(false);
@@ -27,6 +33,17 @@ export default function GamesPage() {
   const [modal, setModal] = useState(null);
   const [toast, setToast] = useState("");
   const reqId = useRef(0);
+  const [hidden, setHidden] = useState(() => {
+  try { return JSON.parse(localStorage.getItem("gv_hidden_games")) || []; } catch { return []; }
+});
+const [showHidden, setShowHidden] = useState(false);
+
+const saveHidden = (list) => {
+  setHidden(list);
+  try { localStorage.setItem("gv_hidden_games", JSON.stringify(list)); } catch {}
+};
+const hideGame = (g) => saveHidden([...hidden, { id: g.rawgId, title: g.title }]);
+const unhideGame = (id) => saveHidden(hidden.filter((h) => h.id !== id));
 
   // Wait until the person stops typing before searching
   useEffect(() => {
@@ -84,9 +101,12 @@ export default function GamesPage() {
     setToast(`"${data.title}" added to your library`);
     setTimeout(() => setToast(""), 3000);
   };
-const visible = hideMature
-  ? items.filter((g) => !["mature", "adults-only"].includes(g.esrb))
-  : items;
+const hiddenIds = new Set(hidden.map((h) => h.id));
+const visible = items.filter(
+  (g) =>
+    !hiddenIds.has(g.rawgId) &&
+    !(hideMature && ["mature", "adults-only"].includes(g.esrb))
+);
   if (!hasKey) {
     return (
       <div className="max-w-xl mx-auto p-6">
@@ -136,15 +156,53 @@ const visible = hideMature
   />
   Hide NSFW games
 </label>
+<button
+  onClick={() => setShowHidden(!showHidden)}
+  className="px-3 py-2 rounded-lg text-sm bg-card border border-line hover:bg-chip"
+>
+  Hidden ({hidden.length})
+</button>
       </div>
-
+        {showHidden && (
+  <div className="rounded-2xl bg-panel p-4 mb-4">
+    <div className="flex items-center justify-between mb-3">
+      <h2 className="font-semibold">Hidden games</h2>
+      {hidden.length > 0 && (
+        <button onClick={() => saveHidden([])} className="text-sm text-muted hover:text-ink">
+          Restore all
+        </button>
+      )}
+    </div>
+    {hidden.length === 0 ? (
+      <p className="text-sm text-muted">You haven't hidden any games.</p>
+    ) : (
+      <ul className="flex flex-wrap gap-2">
+        {hidden.map((h) => (
+          <li key={h.id} className="flex items-center gap-2 rounded-lg bg-card border border-line pl-3 pr-1 py-1 text-sm">
+            {h.title}
+            <button onClick={() => unhideGame(h.id)} className="px-2 py-1 rounded-md text-xs bg-chip hover:bg-line">
+              Restore
+            </button>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+)}
       {error && <p className="text-red-400 mb-4">{error}</p>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {visible.map((g) => {
           const inLibrary = owned.has(g.title.toLowerCase());
           return (
-            <article key={g.rawgId} className="rounded-xl bg-panel overflow-hidden flex flex-col">
+           <article key={g.rawgId} className="relative rounded-xl bg-panel overflow-hidden flex flex-col">
+            <button
+            onClick={() => hideGame(g)}
+            title="Hide this game"
+             className="absolute top-2 right-2 z-10 p-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white"
+                        >
+              <EyeOff size={14} />
+        </button>
               {g.cover_url ? (
                 <img src={g.cover_url} alt={g.title} loading="lazy" className="w-full aspect-3/2 object-cover" />
               ) : (
@@ -155,7 +213,9 @@ const visible = hideMature
               <div className="p-3 flex flex-col gap-1 flex-1">
              <h3 className="font-medium truncate" title={g.title}>{g.title}</h3>
             {g.esrb && (
-            <span className="text-[11px] text-muted capitalize">{g.esrb.replace("-", " ")}</span>
+            <span className={`text-[11px] ${["mature", "adults-only"].includes(g.esrb) ? "text-red-400" : "text-muted"}`}>
+  {ESRB[g.esrb] || "Not rated"}
+</span>
                 )}
             <p className="text-xs text-muted truncate">
                   {g.release_year || "TBA"} · {g.genreNames.slice(0, 2).join(", ") || "Unknown genre"}

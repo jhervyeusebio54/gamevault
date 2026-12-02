@@ -13,7 +13,7 @@ export const RAWG_PLATFORMS = {
   Mobile: "3,21",
 };
 
-// Our genre labels -> RAWG genre slugs
+// Our genre labels -> RAWG genre slugs ("tag:" means a RAWG tag, not a genre)
 export const RAWG_GENRES = {
   Action: "action",
   Adventure: "adventure",
@@ -26,15 +26,23 @@ export const RAWG_GENRES = {
   Strategy: "strategy",
   Simulation: "simulation",
   Fighting: "fighting",
+  Horror: "tag:horror",
+  Indie: "indie",
+  Arcade: "arcade",
+  Casual: "casual",
+  Family: "family",
+  "Massively Multiplayer": "massively-multiplayer",
+  Card: "card",
+  "Board Games": "board-games",
+  Educational: "educational",
 };
 
-const OUR_GENRES = ["Action", "Adventure", "RPG", "Platformer", "Shooter", "Puzzle", "Racing", "Sports", "Strategy", "Simulation", "Horror", "Fighting"];
-
-const mapGenre = (genres = []) => {
+const mapGenre = (genres = [], tags = []) => {
   for (const g of genres) {
-    if (OUR_GENRES.includes(g.name)) return g.name;
     if (g.slug === "role-playing-games-rpg") return "RPG";
+    if (RAWG_GENRES[g.name]) return g.name;
   }
+  if (tags.some((t) => t.slug === "horror")) return "Horror";
   return "Other";
 };
 
@@ -53,7 +61,7 @@ const toGame = (r) => ({
   title: r.name,
   release_year: r.released ? Number(r.released.slice(0, 4)) : "",
   cover_url: smallCover(r.background_image),
-  genre: mapGenre(r.genres),
+  genre: mapGenre(r.genres, r.tags),
   genreNames: (r.genres || []).map((g) => g.name),
   platforms: [...new Set((r.platforms || []).map((p) => mapPlatform(p.platform.name)).filter(Boolean))],
   rating: r.rating,
@@ -64,7 +72,11 @@ const toGame = (r) => ({
 export async function fetchGames({ search = "", page = 1, ordering = "-added", genre = "", platform = "" }) {
   const p = new URLSearchParams({ key: KEY, page, page_size: 24, ordering });
   if (search) p.set("search", search);
-  if (genre) p.set("genres", RAWG_GENRES[genre]);
+  if (genre) {
+    const v = RAWG_GENRES[genre];
+    if (v.startsWith("tag:")) p.set("tags", v.slice(4));
+    else p.set("genres", v);
+  }
   if (platform) p.set("platforms", RAWG_PLATFORMS[platform]);
   const res = await fetch(`${BASE}/games?${p}`);
   if (!res.ok) throw new Error("RAWG request failed");
