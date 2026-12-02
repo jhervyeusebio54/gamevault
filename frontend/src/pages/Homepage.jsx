@@ -6,6 +6,7 @@ import {
   Search, Plus,
 } from "lucide-react";
 import { gamesApi } from "../services/api";
+import GameDetailModal from "../components/GameDetailModal";
 import GameCard from "../components/GameCard";
 import GameModal, { PLATFORMS, GENRES } from "../components/GameModal";
 
@@ -41,7 +42,8 @@ const [choice, setChoice] = useState(false);
   const [error, setError] = useState("");
   const [filters, setFilters] = useState(defaults);
   const [view, setView] = useState("cards");
-  const [modal, setModal] = useState(null); // null | "new" | game object
+  const [modal, setModal] = useState(null);
+  const [detail, setDetail] = useState(null);
 
   const load = async () => {
     try {

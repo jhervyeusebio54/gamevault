@@ -30,7 +30,7 @@ function Stat({ value, label, hi }) {
   );
 }
 
-export default function GameCard({ game, view, onEdit, onDelete }) {
+export default function GameCard({ game, view, onEdit, onDelete, onOpen }) {
   const dot = (
     <span
       title={game.status}
@@ -41,7 +41,7 @@ export default function GameCard({ game, view, onEdit, onDelete }) {
 
   if (view === "grid") {
     return (
-      <div className="group relative rounded-xl overflow-hidden bg-card cursor-pointer" onClick={() => onEdit(game)}>
+      <div className="group relative rounded-xl overflow-hidden bg-card cursor-pointer" onClick={() => onOpen(game)}>
         <Cover game={game} className="w-full aspect-[3/4]" />
         <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/90 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
           <p className="text-sm font-semibold truncate">{game.title}</p>
@@ -53,7 +53,7 @@ export default function GameCard({ game, view, onEdit, onDelete }) {
   }
 
   return (
-    <article className="relative flex gap-4 p-3 rounded-xl bg-panel">
+    <article className="relative flex gap-4 p-3 rounded-xl bg-panel cursor-pointer" onClick={() => onOpen(game)}>
       <Cover game={game} className="w-[108px] h-[143px] rounded-md shrink-0" />
     {dot}
       <div className="flex flex-col min-w-0 flex-1">
@@ -78,8 +78,8 @@ export default function GameCard({ game, view, onEdit, onDelete }) {
         />
           </div>
           <div className="flex gap-1 text-muted">
-            <button onClick={() => onEdit(game)} title="Edit" className="p-1.5 rounded-md hover:bg-chip hover:text-ink"><Pencil size={15} /></button>
-            <button onClick={() => onDelete(game)} title="Delete" className="p-1.5 rounded-md hover:bg-chip hover:text-red-400"><Trash2 size={15} /></button>
+           <button onClick={(e) => { e.stopPropagation(); onEdit(game); }} title="Edit" className="p-1.5 rounded-md hover:bg-chip hover:text-ink"><Pencil size={15} /></button>
+          <button onClick={(e) => { e.stopPropagation(); onDelete(game); }} title="Delete" className="p-1.5 rounded-md hover:bg-chip hover:text-red-400"><Trash2 size={15} /></button>
           </div>
         </div>
       </div>
