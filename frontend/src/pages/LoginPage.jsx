@@ -5,8 +5,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { fetchGames, hasKey } from "../services/rawg";
-
-/* ---------- cover art from RAWG (cached for 24h, age-rated games only) ---------- */
+import Logo from "../components/Logo";
 
 const CACHE_KEY = "gv_landing_covers_v2";
 const SAFE = ["everyone", "everyone-10-plus", "teen"];
@@ -45,20 +44,7 @@ const FEATURES = [
 ];
 
 const glowBtn = "bg-accent text-white font-medium transition hover:brightness-110";
-/* ---------- small pieces ---------- */
 
-function Logo() {
-  return (
-    <div className="flex items-center gap-2 font-bold text-lg">
-      <span className="grid place-items-center w-8 h-8 rounded-lg bg-linear-to-br from-accent to-accent-2">
-        <Gamepad2 size={18} />
-      </span>
-      GameVault
-    </div>
-  );
-}
-
-// Slanted rows of covers scrolling in alternating directions, dimmed so text stays readable
 const ROWS = [
   { offset: 0, duration: "70s", reverse: false },
   { offset: 3, duration: "90s", reverse: true },

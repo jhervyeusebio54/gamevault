@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { Gamepad2, LogOut, Library, LayoutDashboard } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import Logo from "./Logo";
 
 const NAV = [
   { to: "/", label: "Library", icon: Library, end: true },
@@ -24,14 +25,8 @@ export default function Navbar() {
     <>
       <header className="sticky top-0 z-30 bg-page/90 backdrop-blur border-b border-line">
         <div className="max-w-[1600px] mx-auto px-3 sm:px-4 h-14 flex items-center gap-3 md:gap-6">
-          <div className="flex items-center gap-2 font-bold text-lg">
-            <span className="grid place-items-center w-8 h-8 rounded-lg bg-linear-to-br from-accent to-accent-2">
-              <Gamepad2 size={18} />
-            </span>
-            GameVault
-          </div>
+          <Logo />
 
-          {/* Desktop links */}
           <nav className="hidden md:flex gap-1">
             {NAV.map(({ to, label, end }) => (
               <NavLink key={to} to={to} end={end} className={topLink}>
