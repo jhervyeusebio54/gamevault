@@ -200,7 +200,7 @@ const [choice, setChoice] = useState(false);
         </button>
               </>
             ) : (
-              "No games match these filters. Try resetting them."
+              "No games match these filters."
             )}
           </div>
         ) : (
