@@ -44,9 +44,7 @@ const FEATURES = [
   { icon: LayoutDashboard, title: "See your stats", text: "A dashboard with your totals, hours played and favorite genres." },
 ];
 
-const glowBtn =
-  "bg-linear-to-r from-accent to-accent-2 text-white font-medium shadow-lg shadow-accent/30 hover:shadow-accent/50 transition motion-safe:hover:-translate-y-0.5";
-
+const glowBtn = "bg-accent text-white font-medium transition hover:brightness-110";
 /* ---------- small pieces ---------- */
 
 function Logo() {
@@ -102,7 +100,7 @@ function CoverBackdrop({ covers }) {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse at center, rgba(18,21,29,.92) 0%, rgba(18,21,29,.68) 55%, rgba(18,21,29,.3) 100%)",
+            "radial-gradient(ellipse at center, rgba(18,18,18,.92) 0%, rgba(18,18,18,.68) 55%, rgba(18,18,18,.3) 100%)",
         }}
       />
       {/* fade into the rest of the page */}
@@ -311,14 +309,7 @@ export default function LoginPage() {
     <div className="relative min-h-dvh overflow-x-hidden">
       {/* Top bar + hero share one background */}
       <div className="relative overflow-hidden">
-        {covers.length >= 4 ? (
-          <CoverBackdrop covers={covers} />
-        ) : (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-accent/20 blur-3xl"
-          />
-        )}
+{covers.length >= 4 && <CoverBackdrop covers={covers} />}
 
         <header className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Logo />
@@ -341,7 +332,7 @@ export default function LoginPage() {
             style={{ animationDelay: "0.08s" }}
           >
             Your whole game collection, in{" "}
-            <span className="bg-linear-to-r from-accent to-accent-2 bg-clip-text text-transparent">one vault</span>
+           <span className="text-accent">one vault</span>
           </h1>
           <p
             className="gv-fade-up mt-5 mx-auto max-w-xl text-base sm:text-lg text-ink/80"
@@ -388,7 +379,7 @@ export default function LoginPage() {
 
         {/* Closing call to action */}
         <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-16">
-          <div className="rounded-3xl border border-line bg-linear-to-br from-accent/20 to-accent-2/10 p-8 sm:p-12 text-center">
+          <div className="rounded-3xl border border-line bg-panel p-8 sm:p-12 text-center">
             <h2 className="text-2xl sm:text-3xl font-bold">Ready to start your vault?</h2>
             <p className="mt-2 text-muted">Create a free account and add your first game in a minute.</p>
             <button onClick={() => setOpen("register")} className={`mt-6 px-6 py-3 rounded-xl ${glowBtn}`}>
