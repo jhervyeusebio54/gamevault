@@ -34,3 +34,24 @@ select, input, textarea {
 }
 select:focus, input:focus, textarea:focus { border-color: var(--color-accent); }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+@keyframes gv-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--r, 0deg)); }
+}
+@keyframes gv-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes gv-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.gv-float { animation: gv-float 6s ease-in-out infinite; }
+.gv-marquee { animation: gv-marquee 45s linear infinite; }
+.gv-fade-up { animation: gv-fade-up 0.6s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gv-float, .gv-marquee, .gv-fade-up { animation: none; }
+}
