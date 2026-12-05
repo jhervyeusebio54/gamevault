@@ -51,13 +51,12 @@ export default function GamesPage() {
   const hideGame = (g) => saveHidden([...hidden, { id: g.rawgId, title: g.title }]);
   const unhideGame = (id) => saveHidden(hidden.filter((h) => h.id !== id));
 
-  // Wait until the person stops typing before searching
   useEffect(() => {
     const t = setTimeout(() => setSearch(q.trim()), 400);
     return () => clearTimeout(t);
   }, [q]);
 
-  // Which games are already in the library
+
   useEffect(() => {
     gamesApi.list()
       .then((r) => setOwned(new Set(r.data.map((g) => g.title.toLowerCase()))))
@@ -70,7 +69,7 @@ export default function GamesPage() {
     setError("");
     try {
       const { results, hasMore } = await fetchGames({ search, page: pageNum, ...filters });
-      if (id !== reqId.current) return; // a newer search replaced this one
+      if (id !== reqId.current) return; 
       setItems((prev) => (replace ? results : [...prev, ...results]));
       setHasMore(hasMore);
       setPage(pageNum);
@@ -137,7 +136,6 @@ export default function GamesPage() {
     <div className="max-w-[1600px] mx-auto p-3 sm:p-4">
       <h1 className="text-xl sm:text-2xl font-bold mb-4">Games</h1>
 
-      {/* Filter bar: search + "Filters" button on phones, everything inline from md up */}
       <div className="rounded-2xl bg-panel p-3 mb-4 space-y-2 md:space-y-0 md:flex md:flex-wrap md:items-center md:gap-2">
         <div className="flex gap-2 md:contents">
           <div className="relative flex-1 md:min-w-50">

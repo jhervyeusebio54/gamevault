@@ -26,7 +26,7 @@ const SORTS = [
   { v: "year", l: "Newest release" },
 ];
 
-// "list" looks the same as "cards" on a phone, so its button only shows from md up
+
 const VIEWS = [
   { v: "list", icon: List, cols: "grid-cols-1", hide: "hidden md:block" },
   { v: "cards", icon: LayoutList, cols: "grid-cols-1 md:grid-cols-2 2xl:grid-cols-3", hide: "" },
@@ -112,7 +112,7 @@ export default function HomePage() {
 
   return (
     <div className="max-w-[1600px] mx-auto p-3 sm:p-4 flex flex-col lg:flex-row gap-4 lg:gap-5">
-      {/* Sidebar: horizontal chips on phones, vertical panel on large screens */}
+ 
       <aside className="lg:w-72 shrink-0">
         <nav className="rounded-2xl bg-panel p-2 sm:p-3 flex lg:flex-col gap-1 overflow-x-auto lg:sticky lg:top-18">
           {SIDEBAR.map(({ key, label, icon: Icon, color }) => {
@@ -162,7 +162,6 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Filter bar: search + "Filters" button on phones, everything inline from md up */}
         <div className="rounded-2xl bg-panel p-3 mb-4 space-y-2 md:space-y-0 md:flex md:flex-wrap md:items-center md:gap-2">
           <div className="flex gap-2 md:contents">
             <div className="relative flex-1 md:flex-none">

@@ -23,7 +23,7 @@ const clean = (b) => ({
   review: b.review || null,
 });
 
-// Dashboard stats (must stay above /:id routes)
+// Dashboard stats 
 router.get("/stats", async (req, res) => {
   try {
     const [[t]] = await db.query(

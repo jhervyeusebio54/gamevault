@@ -44,7 +44,7 @@ export default function GameCard({ game, view, onOpen, onEdit, onDelete }) {
     />
   );
 
-  // Compact cover grid: click = description
+  // Compact cover grid
   if (view === "grid") {
     return (
       <div className="group relative rounded-xl overflow-hidden bg-card cursor-pointer" onClick={() => onOpen(game)}>
@@ -67,7 +67,7 @@ export default function GameCard({ game, view, onOpen, onEdit, onDelete }) {
     );
   }
 
-  // List and cards view: click card = description, pencil = edit form
+  // List and cards view
   return (
     <article className="relative flex gap-3 sm:gap-4 p-3 rounded-xl bg-panel cursor-pointer" onClick={() => onOpen(game)}>
       <Cover game={game} className="w-20 h-28 sm:w-27 sm:h-35.75 rounded-md shrink-0" />

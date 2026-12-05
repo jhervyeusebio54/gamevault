@@ -81,7 +81,6 @@ function CoverBackdrop({ covers }) {
           );
         })}
       </div>
-      {/* darker in the middle (behind the text), lighter at the edges */}
       <div
         className="absolute inset-0"
         style={{
@@ -89,7 +88,6 @@ function CoverBackdrop({ covers }) {
             "radial-gradient(ellipse at center, rgba(18,18,18,.92) 0%, rgba(18,18,18,.68) 55%, rgba(18,18,18,.3) 100%)",
         }}
       />
-      {/* fade into the rest of the page */}
       <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-page to-transparent" />
     </div>
   );
@@ -105,7 +103,7 @@ function Field({ label, error, children }) {
   );
 }
 
-/* ---------- the log in / sign up pop-up ---------- */
+/*  the log in / sign up pop-up  */
 
 const validate = (mode, f) => {
   const e = {};
@@ -114,8 +112,6 @@ const validate = (mode, f) => {
   if (f.password.length < 6) e.password = "Password must be at least 6 characters.";
   return e;
 };
-
-// Decide which field a server message belongs to (null = show it under the form)
 const fieldFor = (msg) =>
   /already registered|valid email/i.test(msg) ? "email" : /at least 6/i.test(msg) ? "password" : null;
 
@@ -268,12 +264,12 @@ function AuthModal({ mode, setMode, onClose, onSubmit }) {
   );
 }
 
-/* ---------- the page ---------- */
+
 
 export default function LoginPage() {
   const { user, login, register } = useAuth();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(null); // null | "login" | "register"
+  const [open, setOpen] = useState(null); 
   const [covers, setCovers] = useState([]);
 
   useEffect(() => {
@@ -293,7 +289,6 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-dvh overflow-x-hidden">
-      {/* Top bar + hero share one background */}
       <div className="relative overflow-hidden">
 {covers.length >= 4 && <CoverBackdrop covers={covers} />}
 

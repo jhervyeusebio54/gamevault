@@ -41,7 +41,7 @@ function Chips({ items }) {
 
 // A collapsible section that only calls RAWG the first time it is opened
 function Lazy({ title, load, render }) {
-  const [state, setState] = useState("idle"); // idle | loading | done | error
+  const [state, setState] = useState("idle");
   const [data, setData] = useState([]);
 
   const onToggle = async (e) => {
@@ -102,14 +102,13 @@ function GameList({ items, onPick }) {
 }
 
 export default function GameDetailModal({ game, footer, onClose }) {
-  // stack lets you open a related game (series, DLC) and go back
   const [stack, setStack] = useState([game]);
   const current = stack[stack.length - 1];
-  const mine = stack.length === 1 && game.id !== undefined; // a game from your library
+  const mine = stack.length === 1 && game.id !== undefined; 
 
   const [d, setD] = useState(null);
   const [shots, setShots] = useState([]);
-  const [state, setState] = useState("loading"); // loading | ready | none | error
+  const [state, setState] = useState("loading");
 
   useEffect(() => {
     let alive = true;
@@ -305,7 +304,6 @@ export default function GameDetailModal({ game, footer, onClose }) {
                 </section>
               )}
 
-              {/* More from RAWG: each section loads only when opened */}
               <section className="space-y-2" key={d.id}>
                 <h3 className="font-semibold">More about this game</h3>
 

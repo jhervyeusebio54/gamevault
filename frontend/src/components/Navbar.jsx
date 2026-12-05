@@ -44,7 +44,6 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Phone tab bar */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-3 bg-page/95 backdrop-blur border-t border-line">
         {NAV.map(({ to, label, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end} className={tabLink}>
